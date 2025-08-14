@@ -1,0 +1,48 @@
+{% extends "events/base.html" %}
+
+{% block events_content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">Tickets for {{ event.name }}</h4>
+        <a href="{% url 'events:ticket-create' event.id %}" class="btn btn-primary btn-sm">Add New Ticket</a>
+    </div>
+    <div class="card-body">
+        {% if tickets %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Price</th>
+                            <th>Quota</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ticket in tickets %}
+                        <tr>
+                            <td>{{ ticket.ticket_type }}</td>
+                            <td>${{ ticket.price }}</td>
+                            <td>
+                                {% if ticket.quota %}
+                                    {{ ticket.quota }}
+                                {% else %}
+                                    Unlimited
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'events:ticket-update' event.id ticket.id %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">No tickets available for this event yet.</div>
+        {% endif %}
+        
+        <a href="{% url 'events:event-detail' event.id %}" class="btn btn-outline-secondary">Back to Event</a>
+    </div>
+</div>
+{% endblock %}

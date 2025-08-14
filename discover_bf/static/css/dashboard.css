@@ -1,0 +1,89 @@
+/* Dashboard Specific Styles */
+.dashboard-nav {
+  background-color: #fff;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-nav .nav-link {
+  color: #495057;
+  padding: 0.75rem 1.25rem;
+  border-left: 3px solid transparent;
+}
+
+.dashboard-nav .nav-link.active {
+  color: var(--primary-color);
+  border-left-color: var(--primary-color);
+  background-color: rgba(52, 152, 219, 0.1);
+}
+
+.dashboard-nav .nav-link:hover {
+  background-color: rgba(52, 152, 219, 0.05);
+}
+
+.dashboard-content {
+  background-color: #fff;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+  padding: 1.5rem;
+}
+
+/* Stats Cards */
+.stat-card {
+  border-left: 4px solid var(--primary-color);
+}
+
+.stat-card .stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.stat-card .stat-label {
+  color: #6c757d;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+}
+
+/* Activity Timeline */
+.timeline {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0.5rem;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: #dee2e6;
+}
+
+.timeline-item {
+  position: relative;
+  padding-bottom: 1.5rem;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -1.5rem;
+  top: 0.25rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background-color: var(--primary-color);
+  border: 3px solid #fff;
+}
+
+.timeline-date {
+  font-size: 0.75rem;
+  color: #6c757d;
+}
+
+.timeline-content {
+  background-color: #f8f9fa;
+  border-radius: 0.25rem;
+  padding: 0.75rem;
+}

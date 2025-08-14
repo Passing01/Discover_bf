@@ -1,0 +1,159 @@
+{% extends 'accommodations/base.html' %}
+
+{% block accommodation_content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div id="roomCarousel" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    {% for image in room.images.all %}
+                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                            <img src="{{ image.image.url }}" class="d-block w-100" style="height: 400px; object-fit: cover;">
+                        </div>
+                    {% empty %}
+                        <div class="carousel-item active">
+                            <img src="/static/images/default-room.jpg" class="d-block w-100" style="height: 400px; object-fit: cover;">
+                        </div>
+                    {% endfor %}
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#roomCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#roomCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+            </div>
+            
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h2 class="card-title">{{ room.name }}</h2>
+                    <h4>${{ room.night_price }} <small class="text-muted">/ night</small></h4>
+                </div>
+                
+                <p class="text-muted mb-4">
+                    <i class="fas fa-hotel"></i> {{ room.hotel.name }}, {{ room.hotel.city }}
+                </p>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>Room Type</span>
+                                <span>{{ room.get_type_display }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>Capacity</span>
+                                <span>{{ room.capacity }} guests</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>Quantity Available</span>
+                                <span>{{ room.quantity }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <h5>Description</h5>
+                    <p class="card-text">{{ room.description }}</p>
+                </div>
+                
+                {% if room.amenities %}
+                    <div class="mb-4">
+                        <h5>Amenities</h5>
+                        <div class="row">
+                            {% for amenity in room.amenities %}
+                                <div class="col-md-4 mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i> {{ amenity }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Book This Room</h5>
+            </div>
+            <div class="card-body">
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'bookings:booking_create' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="room" value="{{ room.id }}">
+                        <div class="mb-3">
+                            <label for="checkin_date" class="form-label">Check-in Date</label>
+                            <input type="date" class="form-control" id="checkin_date" name="checkin_date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="checkout_date" class="form-label">Check-out Date</label>
+                            <input type="date" class="form-control" id="checkout_date" name="checkout_date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="guests" class="form-label">Guests</label>
+                            <select class="form-select" id="guests" name="guests" required>
+                                {% for i in "123456789"|make_list %}
+                                    <option value="{{ forloop.counter }}" {% if forloop.counter == room.capacity %}selected{% endif %}>
+                                        {{ forloop.counter }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Book Now</button>
+                    </form>
+                {% else %}
+                    <div class="alert alert-info">
+                        <p>Please <a href="{% url 'accounts:login' %}?next={{ request.path }}">login</a> to book this room.</p>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary w-100">Create Account</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Hotel Information</h5>
+            </div>
+            <div class="card-body">
+                <h6>{{ room.hotel.name }}</h6>
+                <p class="text-muted small mb-2">
+                    <i class="fas fa-map-marker-alt"></i> {{ room.hotel.address }}
+                </p>
+                <p class="mb-2">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= room.hotel.stars %}
+                            <i class="fas fa-star text-warning"></i>
+                        {% else %}
+                            <i class="far fa-star text-warning"></i>
+                        {% endif %}
+                    {% endfor %}
+                </p>
+                <a href="{% url 'accommodations:hotel_detail' room.hotel.id %}" class="btn btn-sm btn-outline-primary">View Hotel</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize date pickers
+        flatpickr('#checkin_date', {
+            minDate: 'today',
+            dateFormat: 'Y-m-d',
+        });
+        
+        flatpickr('#checkout_date', {
+            minDate: 'today',
+            dateFormat: 'Y-m-d',
+        });
+        
+        // Initialize carousel
+        var carousel = new bootstrap.Carousel(document.getElementById('roomCarousel'));
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'bookings/base.html' %}
+
+{% block booking_content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Booking Details</h5>
+        <span class="badge bg-{% if booking.status == 'confirmed' %}success{% elif booking.status == 'cancelled' %}danger{% else %}warning{% endif %}">
+            {{ booking.status|title }}
+        </span>
+    </div>
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h6>Hotel Information</h6>
+                <div class="card">
+                    <div class="card-body">
+                        <h5>{{ booking.room.hotel.name }}</h5>
+                        <p class="mb-1">{{ booking.room.hotel.address }}</p>
+                        <p class="mb-1">{{ booking.room.hotel.city }}</p>
+                        <p class="mb-1">Phone: {{ booking.room.hotel.phone }}</p>
+                        <p class="mb-1">Email: {{ booking.room.hotel.email }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h6>Room Information</h6>
+                <div class="card">
+                    <div class="card-body">
+                        <h5>{{ booking.room.name }}</h5>
+                        <p class="mb-1">Type: {{ booking.room.get_type_display }}</p>
+                        <p class="mb-1">Capacity: {{ booking.room.capacity }} guests</p>
+                        <p class="mb-1">Price per night: ${{ booking.room.night_price }}</p>
+                        <p class="mb-1">Total price: ${{ booking.total_price }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h6>Booking Dates</h6>
+                <div class="card">
+                    <div class="card-body">
+                        <p class="mb-1">Check-in: {{ booking.checkin_date|date:"M d, Y" }}</p>
+                        <p class="mb-1">Check-out: {{ booking.checkout_date|date:"M d, Y" }}</p>
+                        <p class="mb-1">Nights: {{ booking.nights }}</p>
+                        <p class="mb-1">Guests: {{ booking.guests }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h6>Special Requests</h6>
+                <div class="card">
+                    <div class="card-body">
+                        {% if booking.special_requests %}
+                            {{ booking.special_requests }}
+                        {% else %}
+                            <p class="text-muted">No special requests</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="d-flex justify-content-between">
+            <a href="{% url 'bookings:booking_list' %}" class="btn btn-outline-secondary">Back to List</a>
+            {% if booking.status == 'pending' or booking.status == 'confirmed' %}
+                <form method="post" action="{% url 'bookings:booking_cancel' booking.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Cancel Booking</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

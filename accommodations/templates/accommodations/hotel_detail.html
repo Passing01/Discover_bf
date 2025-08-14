@@ -1,0 +1,210 @@
+{% extends 'accommodations/base.html' %}
+
+{% block accommodation_content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div id="hotelCarousel" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    {% for image in hotel.images.all %}
+                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                            <img src="{{ image.image.url }}" class="d-block w-100" style="height: 400px; object-fit: cover;">
+                        </div>
+                    {% empty %}
+                        <div class="carousel-item active">
+                            <img src="/static/images/default-hotel.jpg" class="d-block w-100" style="height: 400px; object-fit: cover;">
+                        </div>
+                    {% endfor %}
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#hotelCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#hotelCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+            </div>
+            
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h2 class="card-title">{{ hotel.name }}</h2>
+                    <div>
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= hotel.stars %}
+                                <i class="fas fa-star text-warning"></i>
+                            {% else %}
+                                <i class="far fa-star text-warning"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <p class="text-muted mb-4">
+                    <i class="fas fa-map-marker-alt"></i> {{ hotel.address }}, {{ hotel.city }}, {{ hotel.country }}
+                </p>
+                
+                <div class="mb-4">
+                    <h5>About</h5>
+                    <p class="card-text">{{ hotel.description }}</p>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5>Contact</h5>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-phone me-2"></i> {{ hotel.phone }}</li>
+                            <li><i class="fas fa-envelope me-2"></i> {{ hotel.email }}</li>
+                            {% if hotel.website %}
+                                <li><i class="fas fa-globe me-2"></i> <a href="{{ hotel.website }}" target="_blank">{{ hotel.website }}</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="ratio ratio-16x9">
+                            <iframe 
+                                src="https://maps.google.com/maps?q={{ hotel.lat }},{{ hotel.lng }}&hl=es&z=14&output=embed"
+                                allowfullscreen
+                            ></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Available Rooms</h5>
+            </div>
+            <div class="card-body">
+                {% if rooms %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Room Type</th>
+                                    <th>Capacity</th>
+                                    <th>Price/Night</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for room in rooms %}
+                                    <tr>
+                                        <td>{{ room.get_type_display }}</td>
+                                        <td>{{ room.capacity }} guests</td>
+                                        <td>${{ room.night_price }}</td>
+                                        <td>
+                                            <a href="{% url 'accommodations:room_detail' hotel.id room.id %}" 
+                                               class="btn btn-sm btn-outline-primary">Details</a>
+                                            {% if user.is_authenticated %}
+                                                <a href="{% url 'bookings:booking_create' %}?room={{ room.id }}" 
+                                                   class="btn btn-sm btn-primary">Book Now</a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">No rooms available at the moment.</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Reviews</h5>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'accommodations:review_create' hotel.id %}" class="btn btn-sm btn-primary">Add Review</a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if reviews %}
+                    {% for review in reviews %}
+                        <div class="mb-4 pb-3 border-bottom">
+                            <div class="d-flex justify-content-between mb-2">
+                                <h6>{{ review.user.username }}</h6>
+                                <div>
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= review.rating %}
+                                            <i class="fas fa-star text-warning"></i>
+                                        {% else %}
+                                            <i class="far fa-star text-warning"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <h5>{{ review.title }}</h5>
+                            <p class="text-muted small">{{ review.created_at|date:"M d, Y" }}</p>
+                            <p>{{ review.comment }}</p>
+                        </div>
+                    {% endfor %}
+                    <a href="#" class="btn btn-outline-primary">See All Reviews</a>
+                {% else %}
+                    <div class="alert alert-info">No reviews yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Facts</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>Hotel Type</span>
+                        <span>{{ hotel.get_type_display }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>Star Rating</span>
+                        <span>{{ hotel.stars }} Stars</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>Average Rating</span>
+                        <span>{{ hotel.average_rating|floatformat:1 }} / 5.0</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>Total Reviews</span>
+                        <span>{{ hotel.reviews.count }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Contact Hotel</h5>
+            </div>
+            <div class="card-body">
+                <form>
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Your Name</label>
+                        <input type="text" class="form-control" id="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Message</label>
+                        <textarea class="form-control" id="message" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize carousel
+        var carousel = new bootstrap.Carousel(document.getElementById('hotelCarousel'));
+    });
+</script>
+{% endblock %}

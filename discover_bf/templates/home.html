@@ -1,0 +1,17 @@
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto text-center">
+            <h1 class="display-4 mb-4">Bienvenue sur Discover BF</h1>
+            <p class="lead">Découvrez les meilleures expériences touristiques du Burkina Faso</p>
+            
+            <div class="mt-5">
+                <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg me-3">Connexion</a>
+                <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary btn-lg">Inscription</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
